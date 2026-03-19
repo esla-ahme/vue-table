@@ -3,6 +3,8 @@ import { computed, reactive } from 'vue';
 import type { TableProps, TableStatus } from '../../types/table';
 import Loading from '../Loading.vue';
 import TableHead from './TableHead.vue';
+import TableBody from './TableBody.vue';
+import TableToolbar from './TableToolbar.vue';
 import sortData from '../../utis/sort';
 
 
@@ -19,6 +21,15 @@ const sortedData = computed(() => {
     if(!tableStatus.sortKey) return props.data;
     return sortData(props.data, tableStatus.sortKey, tableStatus.sortDirection, props.columnsConfig.find(col => col.key === tableStatus.sortKey)?.type || 'string');
 })
+
+const toggleColumn = (key: string) => {
+    const index = tableStatus.hiddenColumns.indexOf(key);
+    if (index === -1) {
+        tableStatus.hiddenColumns.push(key);
+    } else {
+        tableStatus.hiddenColumns.splice(index, 1);
+    }
+};
 
 const sort = (columnKey: string) => {
     // Implement sorting logic here
@@ -41,16 +52,13 @@ const sort = (columnKey: string) => {
 </script>
 <template>
     <div class="table-container">
+        <TableToolbar :columns="columnsConfig" :hidden-columns="tableStatus.hiddenColumns" @toggle-column="toggleColumn" />
         <div v-if="isLoading">
             <Loading :column-count="columnsConfig.length" :row-count="6" />
         </div>
         <table v-else class="table">
            <TableHead :columns="columnsConfig" @sort="sort"  :hidden-columns="tableStatus.hiddenColumns"/>
-            <tbody>
-                <tr v-for="(row, rowIndex) in sortedData" :key="rowIndex">
-                    <td v-for="column in columnsConfig" :key="column.key">{{ row[column.key] }}</td>
-                </tr>
-            </tbody>
+            <TableBody :rows="sortedData" :columns="columnsConfig" :hidden-columns="tableStatus.hiddenColumns" />
         </table>
     </div>
 </template> 

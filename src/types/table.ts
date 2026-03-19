@@ -11,4 +11,6 @@ export interface TableStatus{
     sortKey: string,
     sortDirection: 'asc' | 'desc' ,
     hiddenColumns: string[],
+    globalSearch: string,
+    columnSearch: Record<string, string>,// columnKey: searchValue (removes global search when used)
 }
