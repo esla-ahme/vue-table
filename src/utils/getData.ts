@@ -1,6 +1,5 @@
 import { faker } from '@faker-js/faker';
     
-//        { id, name: 'John Doe', experience: 10, dob: '1993-01-01', isActive: true },
 
 const getData = (numberOfRows: number): Record<string, any>[] => {
     const data = [];

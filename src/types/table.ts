@@ -9,6 +9,5 @@ export interface TableStatus{
     page: number,
     pageSize: number,
     hiddenColumns: string[],
-    globalSearch: string,
     columnSearch: Record<string, string>, // columnKey: searchValue (removes global search when used)
 }

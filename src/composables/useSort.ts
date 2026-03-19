@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue';
 import type { Ref } from 'vue';
-import sortData from '../utis/sort';
+import sortData from '../utils/sort';
 import type { IColumn } from '../types/column';
 
 export function useSort(data: Ref<Record<string, any>[]>, columnsConfig: Ref<IColumn[]>) {

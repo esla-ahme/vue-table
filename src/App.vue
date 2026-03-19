@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue';
 import type { IColumn } from './types/column';
 import Table from './components/Table/Table.vue';
-import getData from './utis/getData';
+import getData from './utils/getData';
 
 const data = ref<Record<string, any>[]>(
   []

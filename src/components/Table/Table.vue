@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { reactive, toRef } from 'vue';
+import { reactive, ref, toRef, watch } from 'vue';
 import type { TableProps, TableStatus } from '../../types/table';
 import Loading from '../Loading.vue';
 import TableHead from './TableHead.vue';
 import TableBody from './TableBody.vue';
 import TableToolbar from './TableToolbar.vue';
 import { useSort } from '../../composables/useSort';
+import { useGlobalSearch } from '../../composables/useGlobalSearch';
 
 
 const props = defineProps<TableProps>();
@@ -13,27 +14,25 @@ const tableStatus: TableStatus = reactive({
     page: 1,
     pageSize: 10,
     hiddenColumns: [],
-    globalSearch: '',
     columnSearch: {},
 });
 
+
+const {filteredData, gSearch} = useGlobalSearch(toRef(props, 'data'), toRef(tableStatus, 'globalSearch'));
+
 const { sortedData, sort } = useSort(
-    toRef(props, 'data'),
+    filteredData,
     toRef(props, 'columnsConfig')
 );
 
-const toggleColumn = (key: string) => {
-    const index = tableStatus.hiddenColumns.indexOf(key);
-    if (index === -1) {
-        tableStatus.hiddenColumns.push(key);
-    } else {
-        tableStatus.hiddenColumns.splice(index, 1);
-    }
-};
+
+
+
+
 </script>
 <template>
     <div class="table-container">
-        <TableToolbar :columns="columnsConfig" :hidden-columns="tableStatus.hiddenColumns" @toggle-column="toggleColumn" />
+        <TableToolbar :columns="columnsConfig" :hidden-columns="tableStatus.hiddenColumns" :data-size="props.data.length" :globalSearch="tableStatus.globalSearch" @gSearch="gSearch" />
         <div v-if="isLoading">
             <Loading :column-count="columnsConfig.length" :row-count="6" />
         </div>

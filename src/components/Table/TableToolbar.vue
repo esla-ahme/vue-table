@@ -5,18 +5,24 @@ defineProps<{
   columns: IColumn[];
   hiddenColumns: string[];
   dataSize: number;
+  globalSearch:string;
 }>();
 
 defineEmits<{
-  (e: 'toggleColumn', key: string): void;
+  (event: 'gSearch', globalSearch: string,
+
+
+
+  ): void;
+
 }>();
 </script>
 <template>
     <div class="toolbar">
-        <input placeholder="Search..." />
+        <input placeholder="3 chars to Search..." :value="globalSearch" @input="$emit('gSearch', ($event.target as HTMLInputElement).value)" />
         <select>
             <option disabled value="">Columns</option>
-            <option v-for="column in columns" :key="column.key" @click="$emit('toggleColumn', column.key)">
+            <option v-for="column in columns" :key="column.key" >
                 {{ hiddenColumns.includes(column.key) ? '○' : '●' }} {{ column.title }}
             </option>
         </select>

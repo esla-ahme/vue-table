@@ -1,5 +1,5 @@
 const sortData = (data: Record<string, any>[], columnKey: string, order: 'asc' | 'desc', type: string): Record<string, any>[] => {
-    return [...data].toSorted((a, b) => {
+    return [...data].sort((a, b) => {
         const aValue = a[columnKey];
         const bValue = b[columnKey];
         
