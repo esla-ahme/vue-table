@@ -4,6 +4,7 @@ export interface TableProps{
     columnsConfig: IColumn[];
     data: Record<string, any>[];
     isLoading?: boolean;
+    draggableColumns?: boolean;
 }
 export interface TableStatus{
     page: number,

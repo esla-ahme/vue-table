@@ -36,7 +36,7 @@ const data = ref<Record<string, any>[]>(
 <template>
   <h1>Vue Table</h1>
     <div class="app-container">
-        <Table :columns-config="config" :data="data" :is-loading="isLoading">
+        <Table :columns-config="config" :data="data" :is-loading="isLoading" :draggable-columns="true">
             <template #cell-isActive="{ value }">
                 <span :style="{ color: value ? 'green' : 'red' }">{{ value ? '● Active' : '● Inactive' }}</span>
             </template>

@@ -1,25 +1,65 @@
 <script setup lang="ts">
+import { ref, computed } from 'vue';
+import { makeDroppable } from '@vue-dnd-kit/core';
+import type { IDragEvent } from '@vue-dnd-kit/core';
 import type { IColumn } from '../../types/column';
+import TableHeadCell from './TableHeadCell.vue';
 
-defineProps<{
+const props = defineProps<{
   columns: IColumn[];
   gridTemplate: string;
+  draggable?: boolean;
 }>();
 
-defineEmits<{
+const emit = defineEmits<{
   (event: 'sort', columnKey: string): void;
+  (event: 'reorder', newKeys: string[]): void;
+  (event: 'dragging', value: boolean): void;
 }>();
+
+const headRef = ref<HTMLElement | null>(null);
+const hoveredKey = ref<string | null>(null);
+const disabled = computed(() => !props.draggable);
+
+makeDroppable(
+  headRef,
+  {
+    disabled,
+    events: {
+      onDrop: (event: IDragEvent) => {
+        const result = event.helpers.suggestSort('horizontal');
+        if (result) {
+          emit('reorder', (result.targetItems as IColumn[]).map(c => c.key));
+        }
+        hoveredKey.value = null;
+      },
+      onLeave: () => {
+        hoveredKey.value = null;
+      },
+    },
+  },
+  () => props.columns
+);
+
+const onCellHover = (key: string | null) => {
+  if (key !== null) hoveredKey.value = key;
+};
 </script>
 
 <template>
-  <div class="table-head" :style="{ gridTemplateColumns: gridTemplate }">
-    <div class="table-head__cell" v-for="column in columns" :key="column.key">
-      <span>{{ column.title }}</span>
-      <div class="table-head__sort" @click="$emit('sort', column.key)">
-        <i class="pi pi-angle-up"></i>
-        <i class="pi pi-angle-down"></i>
-      </div>
-    </div>
+  <div ref="headRef" class="table-head" :style="{ gridTemplateColumns: gridTemplate }">
+    <TableHeadCell
+      v-for="(column, index) in columns"
+      :key="column.key"
+      :column="column"
+      :index="index"
+      :columns="columns"
+      :draggable-col="draggable"
+      :is-drag-over="draggable && hoveredKey === column.key"
+      @sort="$emit('sort', $event)"
+      @dragging="$emit('dragging', $event)"
+      @cell-hover="onCellHover"
+    />
   </div>
 </template>
 
@@ -32,27 +72,5 @@ defineEmits<{
   background: var(--bg);
   border-bottom: 2px solid var(--border);
   width: 100%;
-}
-.table-head__cell {
-  display: flex;
-  align-items: center;
-  padding: 8px;
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--text-h);
-  white-space: nowrap;
-}
-.table-head__sort {
-  display: inline-flex;
-  flex-direction: column;
-  margin-left: 6px;
-  cursor: pointer;
-  font-size: 10px;
-  color: var(--text);
-  line-height: 1;
-  gap: 1px;
-}
-.table-head__sort:hover {
-  color: var(--accent);
 }
 </style>
