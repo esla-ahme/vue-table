@@ -6,11 +6,9 @@ export interface TableProps{
     isLoading?: boolean;
 }
 export interface TableStatus{
-      page: number,
+    page: number,
     pageSize: number,
-    sortKey: string,
-    sortDirection: 'asc' | 'desc' ,
     hiddenColumns: string[],
     globalSearch: string,
-    columnSearch: Record<string, string>,// columnKey: searchValue (removes global search when used)
+    columnSearch: Record<string, string>, // columnKey: searchValue (removes global search when used)
 }

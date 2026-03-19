@@ -1,26 +1,26 @@
 <script setup lang="ts">
-import { computed, reactive } from 'vue';
+import { reactive, toRef } from 'vue';
 import type { TableProps, TableStatus } from '../../types/table';
 import Loading from '../Loading.vue';
 import TableHead from './TableHead.vue';
 import TableBody from './TableBody.vue';
 import TableToolbar from './TableToolbar.vue';
-import sortData from '../../utis/sort';
+import { useSort } from '../../composables/useSort';
 
 
 const props = defineProps<TableProps>();
 const tableStatus: TableStatus = reactive({
-    page:1,
-    pageSize:10,
-    sortKey:'',
-    sortDirection:'asc',
-    hiddenColumns:[],
-    
-})
-const sortedData = computed(() => {
-    if(!tableStatus.sortKey) return props.data;
-    return sortData(props.data, tableStatus.sortKey, tableStatus.sortDirection, props.columnsConfig.find(col => col.key === tableStatus.sortKey)?.type || 'string');
-})
+    page: 1,
+    pageSize: 10,
+    hiddenColumns: [],
+    globalSearch: '',
+    columnSearch: {},
+});
+
+const { sortedData, sort } = useSort(
+    toRef(props, 'data'),
+    toRef(props, 'columnsConfig')
+);
 
 const toggleColumn = (key: string) => {
     const index = tableStatus.hiddenColumns.indexOf(key);
@@ -29,25 +29,6 @@ const toggleColumn = (key: string) => {
     } else {
         tableStatus.hiddenColumns.splice(index, 1);
     }
-};
-
-const sort = (columnKey: string) => {
-    // Implement sorting logic here
-    // no sort=> asc => desc => no sort
-    if(tableStatus.sortKey === columnKey){
-        if(tableStatus.sortDirection === 'asc'){
-            tableStatus.sortDirection = 'desc';
-        }else if(tableStatus.sortDirection === 'desc'){
-            tableStatus.sortKey = '';
-            tableStatus.sortDirection = 'asc';
-        }else{
-            tableStatus.sortDirection = 'asc';
-        }
-    }else{
-        tableStatus.sortKey = columnKey;
-        tableStatus.sortDirection = 'asc';  
-    }
-    
 };
 </script>
 <template>
