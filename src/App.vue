@@ -16,13 +16,16 @@ const data = ref<Record<string, any>[]>(
         { title: 'Date of Birth', key: 'dob', type: 'date' },
         { title: 'Active', key: 'isActive', type: 'boolean' },
         { title: 'Bio', key: 'bio', type: 'string' },
+        { title: 'Favorite Book', key: 'favoriteBook', type: 'string' },
+        { title: 'Nationality', key: 'nationality', type: 'string' },
+        
     ];
 
     const isLoading = ref(true);
 
     onMounted(() => {
         setTimeout(() => {
-            data.value = getData(100);
+            data.value = getData(10000);
             isLoading.value = false;
         }, 2000);
     });

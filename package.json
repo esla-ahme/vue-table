@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "vue": "^3.5.30",
-    "vue-select": "^4.0.0-beta.6"
+    "vue-select": "^4.0.0-beta.6",
+    "vue-virtual-scroller": "^2.0.0-beta.8"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.3.0",

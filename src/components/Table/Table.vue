@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { computed, reactive, toRef } from 'vue';
+import { DynamicScroller, DynamicScrollerItem } from 'vue-virtual-scroller';
+import 'vue-virtual-scroller/dist/vue-virtual-scroller.css';
 import type { TableProps, TableStatus } from '../../types/table';
 import Loading from '../Loading.vue';
 import TableHead from './TableHead.vue';
-import TableBody from './TableBody.vue';
+import TableRow from './TableRow.vue';
 import TableToolbar from './TableToolbar.vue';
 import TableFooter from './TableFooter.vue';
 import { useSort } from '../../composables/useSort';
 import { useGlobalSearch } from '../../composables/useGlobalSearch';
 import { usePagination } from '../../composables/usePagination';
-
 
 const props = defineProps<TableProps>();
 const tableStatus: TableStatus = reactive({
@@ -19,25 +20,44 @@ const tableStatus: TableStatus = reactive({
     columnSearch: {},
 });
 
-
 const { filteredData, gSearch, searchTerm } = useGlobalSearch(toRef(props, 'data'));
-
-const { sortedData, sort } = useSort(
-    filteredData,
-    toRef(props, 'columnsConfig')
-);
-
+const { sortedData, sort } = useSort(filteredData, toRef(props, 'columnsConfig'));
 const { page, pageSize, totalPages, paginatedData, next, prev } = usePagination(sortedData);
 
 const visibleColumns = computed(() =>
     props.columnsConfig.filter(col => !tableStatus.hiddenColumns.includes(col.key))
 );
 
+const MAX_CHARS = 30;
+const CHAR_PX = 8;
+const MIN_COL_PX = 100;
+const CELL_PADDING = 32;
 
+const colWidths = computed(() => {
+    const sample = props.data.slice(0, 50);
+    return props.columnsConfig.reduce((acc, col) => {
+        if (col.width) {
+            acc[col.key] = col.width;
+            return acc;
+        }
+        const maxLen = sample.reduce(
+            (max, row) => Math.max(max, String(row[col.key] ?? '').length),
+            col.title.length
+        );
+        acc[col.key] = Math.max(MIN_COL_PX, Math.min(maxLen, MAX_CHARS) * CHAR_PX + CELL_PADDING);
+        return acc;
+    }, {} as Record<string, number>);
+});
 
+const gridTemplate = computed(() =>
+    visibleColumns.value.map(col => `${colWidths.value[col.key]}px`).join(' ')
+);
 
-
+const tableWidth = computed(() =>
+    `${visibleColumns.value.reduce((sum, col) => sum + colWidths.value[col.key], 0)}px`
+);
 </script>
+
 <template>
     <div class="table-container">
         <TableToolbar
@@ -47,18 +67,29 @@ const visibleColumns = computed(() =>
             @g-search="gSearch"
             @toggle-column="(key) => { const i = tableStatus.hiddenColumns.indexOf(key); i === -1 ? tableStatus.hiddenColumns.push(key) : tableStatus.hiddenColumns.splice(i, 1); }"
         />
-        <div v-if="isLoading">
+        <div v-if="isLoading" class="table-wrapper">
             <Loading :column-count="columnsConfig.length" :row-count="6" />
         </div>
         <div v-else class="table-wrapper">
-            <table class="table">
-                <TableHead :columns="visibleColumns" @sort="sort" />
-                <TableBody :rows="paginatedData" :columns="visibleColumns">
-                    <template v-for="(_, name) in $slots" #[name]="slotProps">
-                        <slot :name="name" v-bind="slotProps" />
-                    </template>
-                </TableBody>
-            </table>
+            <div class="table-inner" :style="{ width: tableWidth }">
+            <TableHead :columns="visibleColumns" :grid-template="gridTemplate" @sort="sort" />
+            <DynamicScroller
+                class="scroller"
+                :items="paginatedData"
+                :min-item-size="45"
+                key-field="id"
+            >
+                <template #default="{ item, index, active }">
+                    <DynamicScrollerItem :item="item" :active="active" :data-index="index">
+                        <TableRow :row="item" :columns="visibleColumns" :grid-template="gridTemplate">
+                            <template v-for="(_, name) in $slots" #[name]="slotProps">
+                                <slot :name="name" v-bind="slotProps" />
+                            </template>
+                        </TableRow>
+                    </DynamicScrollerItem>
+                </template>
+            </DynamicScroller>
+            </div>
         </div>
         <TableFooter
             :page="page"
@@ -70,7 +101,8 @@ const visibleColumns = computed(() =>
             @next="next"
         />
     </div>
-</template> 
+</template>
+
 <style scoped>
 .table-container {
     display: flex;
@@ -79,20 +111,20 @@ const visibleColumns = computed(() =>
 }
 
 .table-wrapper {
-    overflow: auto;
     flex: 1;
+    overflow-x: auto;
+    overflow-y: hidden;
+    min-width: 0;
 }
 
-.table {
-    width: max-content;
-    min-width: 100%;
-    border-collapse: collapse;
+.table-inner {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
-thead {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--bg);
+.scroller {
+    flex: 1;
+    min-height: 0;
 }
 </style>

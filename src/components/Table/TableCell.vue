@@ -16,22 +16,26 @@ const displayed = computed(() =>
 </script>
 
 <template>
-  <td class="table-cell">
+  <div class="table-cell">
     <slot :value="value" :displayed="displayed" :is-truncated="isTruncated" :expanded="expanded" :toggle="() => expanded = !expanded">
       {{ displayed }}
       <button v-if="isTruncated" class="table-cell__toggle" @click="expanded = !expanded">
         {{ expanded ? 'less' : 'more' }}
       </button>
     </slot>
-  </td>
+  </div>
 </template>
 
 <style scoped>
 .table-cell {
-  padding: 12px 8px;
+  padding: 8px;
   border-top: 1px solid var(--border);
   text-align: left;
-  max-width: 300px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  color: var(--text-h);
 }
 .table-cell__toggle {
   margin-left: 4px;
