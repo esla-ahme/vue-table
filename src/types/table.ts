@@ -5,3 +5,10 @@ export interface TableProps{
     data: Record<string, any>[];
     isLoading?: boolean;
 }
+export interface TableStatus{
+      page: number,
+    pageSize: number,
+    sortKey: string,
+    sortDirection: 'asc' | 'desc' ,
+    hiddenColumns: string[],
+}

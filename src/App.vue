@@ -7,10 +7,12 @@ import getData from './utis/getData';
 const data = ref<Record<string, any>[]>(
   []
 );
+//{ id, name: 'John Doe', experience: 10, dob: '1993-01-01', isActive: true },
 
     const config: IColumn[] = [
+        { title: 'ID', key: 'id', type: 'number' },
         { title: 'Name', key: 'name', type: 'string' },
-        { title: 'Age', key: 'age', type: 'number' },
+        { title: 'Experience', key: 'experience', type: 'number' },
         { title: 'Date of Birth', key: 'dob', type: 'date' },
         { title: 'Active', key: 'isActive', type: 'boolean' },
     ];
