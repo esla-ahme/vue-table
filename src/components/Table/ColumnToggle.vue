@@ -23,7 +23,7 @@ const onFocusOut = (e: FocusEvent) => {
 <template>
   <div class="col-toggle" @focusout="onFocusOut">
     <button class="col-toggle__btn" @click="open = !open">
-      Columns ▾
+      Columns <i class="pi pi-chevron-down"></i>
     </button>
     <div v-if="open" class="col-toggle__dropdown">
       <label v-for="column in columns" :key="column.key" class="col-toggle__item">

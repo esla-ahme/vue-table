@@ -24,9 +24,9 @@ defineEmits<{
         <option :value="1000">1000</option>
       </select>
       <div class="pagination">
-        <button :disabled="page <= 1" @click="$emit('prev')">&lt;</button>
+        <button :disabled="page <= 1" @click="$emit('prev')"><i class="pi pi-chevron-left"></i></button>
         <span>Page {{ page }} of {{ totalPages }}</span>
-        <button :disabled="page >= totalPages" @click="$emit('next')">&gt;</button>
+        <button :disabled="page >= totalPages" @click="$emit('next')"><i class="pi pi-chevron-right"></i></button>
       </div>
     </div>
   </div>

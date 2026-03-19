@@ -46,6 +46,8 @@ const displayed = computed(() =>
   cursor: pointer;
   padding: 0;
   white-space: nowrap;
+  display: 'inline'; 
+  float: left;
 }
 .table-cell__toggle:hover {
   text-decoration: underline;

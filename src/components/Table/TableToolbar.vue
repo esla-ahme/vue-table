@@ -20,7 +20,7 @@ defineEmits<{
         
     <!-- column visibility -->
     <ColumnToggle :columns="columns" :hidden-columns="hiddenColumns" @toggle-column="$emit('toggleColumn', $event)" />
-        <button>Save Filter</button>
+        <button><i class="pi pi-save"></i> Save Filter</button>
 </div>
 </template>
 <style scoped>

@@ -16,8 +16,8 @@ defineEmits<{
     <div class="table-head__cell" v-for="column in columns" :key="column.key">
       <span>{{ column.title }}</span>
       <div class="table-head__sort" @click="$emit('sort', column.key)">
-        <span>▲</span>
-        <span>▼</span>
+        <i class="pi pi-angle-up"></i>
+        <i class="pi pi-angle-down"></i>
       </div>
     </div>
   </div>
