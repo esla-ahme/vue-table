@@ -15,6 +15,7 @@ const data = ref<Record<string, any>[]>(
         { title: 'Experience', key: 'experience', type: 'number' },
         { title: 'Date of Birth', key: 'dob', type: 'date' },
         { title: 'Active', key: 'isActive', type: 'boolean' },
+        { title: 'Bio', key: 'bio', type: 'string' },
     ];
 
     const isLoading = ref(true);

@@ -50,10 +50,12 @@ const visibleColumns = computed(() =>
         <div v-if="isLoading">
             <Loading :column-count="columnsConfig.length" :row-count="6" />
         </div>
-        <table v-else class="table">
-           <TableHead :columns="visibleColumns" @sort="sort" />
-            <TableBody :rows="paginatedData" :columns="visibleColumns" />
-        </table>
+        <div v-else class="table-wrapper">
+            <table class="table">
+                <TableHead :columns="visibleColumns" @sort="sort" />
+                <TableBody :rows="paginatedData" :columns="visibleColumns" />
+            </table>
+        </div>
         <TableFooter
             :page="page"
             :page-size="pageSize"
@@ -66,4 +68,27 @@ const visibleColumns = computed(() =>
     </div>
 </template> 
 <style scoped>
+.table-container {
+    display: flex;
+    flex-direction: column;
+    height: 80vh;
+}
+
+.table-wrapper {
+    overflow: auto;
+    flex: 1;
+}
+
+.table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+}
+
+thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--bg);
+}
 </style>
