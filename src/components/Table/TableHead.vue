@@ -6,8 +6,6 @@ import type { IColumn } from '../../types/column';
 
 defineProps<{
   columns: IColumn[];
-  hiddenColumns: string[];
-  
 }>();
 
 defineEmits<{
@@ -18,7 +16,7 @@ defineEmits<{
 <template>
     <thead>
         <tr>
-            <th class="table_head" v-for="column in columns" :key="column.key" v-show="!hiddenColumns.includes(column.key)">
+            <th class="table_head" v-for="column in columns" :key="column.key">
                 <span>{{ column.title }}</span>
                 <!-- up/down arrow-->
                 <div @click="$emit('sort', column.key)"  style="display: inline-flex; flex-direction: column; margin-left: 5px; cursor: pointer;">

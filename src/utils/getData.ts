@@ -10,6 +10,7 @@ const getData = (numberOfRows: number): Record<string, any>[] => {
             experience: faker.number.int({ min: 0, max: 40 }),
             dob: faker.date.birthdate({ min: 1950, max: 2000, mode: 'year' }).toISOString().split('T')[0],
             isActive: faker.datatype.boolean(),
+            
         });
     }
     return data;
