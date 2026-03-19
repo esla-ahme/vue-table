@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref, toRef, watch } from 'vue';
+import { reactive, toRef } from 'vue';
 import type { TableProps, TableStatus } from '../../types/table';
 import Loading from '../Loading.vue';
 import TableHead from './TableHead.vue';
@@ -18,7 +18,7 @@ const tableStatus: TableStatus = reactive({
 });
 
 
-const {filteredData, gSearch} = useGlobalSearch(toRef(props, 'data'), toRef(tableStatus, 'globalSearch'));
+const { filteredData, gSearch, searchTerm } = useGlobalSearch(toRef(props, 'data'));
 
 const { sortedData, sort } = useSort(
     filteredData,
@@ -32,7 +32,7 @@ const { sortedData, sort } = useSort(
 </script>
 <template>
     <div class="table-container">
-        <TableToolbar :columns="columnsConfig" :hidden-columns="tableStatus.hiddenColumns" :data-size="props.data.length" :globalSearch="tableStatus.globalSearch" @gSearch="gSearch" />
+        <TableToolbar :columns="columnsConfig" :hidden-columns="tableStatus.hiddenColumns" :data-size="props.data.length" :globalSearch="searchTerm" @gSearch="gSearch" />
         <div v-if="isLoading">
             <Loading :column-count="columnsConfig.length" :row-count="6" />
         </div>
