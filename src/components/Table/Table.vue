@@ -53,7 +53,11 @@ const visibleColumns = computed(() =>
         <div v-else class="table-wrapper">
             <table class="table">
                 <TableHead :columns="visibleColumns" @sort="sort" />
-                <TableBody :rows="paginatedData" :columns="visibleColumns" />
+                <TableBody :rows="paginatedData" :columns="visibleColumns">
+                    <template v-for="(_, name) in $slots" #[name]="slotProps">
+                        <slot :name="name" v-bind="slotProps" />
+                    </template>
+                </TableBody>
             </table>
         </div>
         <TableFooter

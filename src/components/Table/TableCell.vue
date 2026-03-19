@@ -17,10 +17,12 @@ const displayed = computed(() =>
 
 <template>
   <td class="table-cell">
-    {{ displayed }}
-    <button v-if="isTruncated" class="table-cell__toggle" @click="expanded = !expanded">
-      {{ expanded ? 'less' : 'more' }}
-    </button>
+    <slot :value="value" :displayed="displayed" :is-truncated="isTruncated" :expanded="expanded" :toggle="() => expanded = !expanded">
+      {{ displayed }}
+      <button v-if="isTruncated" class="table-cell__toggle" @click="expanded = !expanded">
+        {{ expanded ? 'less' : 'more' }}
+      </button>
+    </slot>
   </td>
 </template>
 
