@@ -12,6 +12,8 @@ import TableFooter from './TableFooter.vue';
 import { useSort } from '../../composables/useSort';
 import { useGlobalSearch } from '../../composables/useGlobalSearch';
 import { usePagination } from '../../composables/usePagination';
+import { useColumnOrder } from '../../composables/useColumnOrder';
+import { usePreferences } from '../../composables/usePreferences';
 
 const props = defineProps<TableProps>();
 const tableStatus: TableStatus = reactive({
@@ -21,32 +23,24 @@ const tableStatus: TableStatus = reactive({
     columnSearch: {},
 });
 
-const columnOrder = ref<string[]>(props.columnsConfig.map(c => c.key));
 const isDragging = ref(false);
 
-const reorderColumns = (newVisibleKeys: string[]) => {
-    const order = [...columnOrder.value];
-    // Find the positions occupied by visible columns in the full order
-    const visibleIndices = order
-        .map((key, idx) => ({ key, idx }))
-        .filter(({ key }) => !tableStatus.hiddenColumns.includes(key))
-        .map(({ idx }) => idx);
-    // Write the new visible key order back into those positions
-    newVisibleKeys.forEach((key, i) => {
-        order[visibleIndices[i]] = key;
-    });
-    columnOrder.value = order;
-};
-
 const { filteredData, gSearch, searchTerm } = useGlobalSearch(toRef(props, 'data'));
-const { sortedData, sort } = useSort(filteredData, toRef(props, 'columnsConfig'));
+const { sortKey, sortDirection, sortedData, sort } = useSort(filteredData, toRef(props, 'columnsConfig'));
 const { page, pageSize, totalPages, paginatedData, next, prev } = usePagination(sortedData);
 
-const visibleColumns = computed(() =>
-    columnOrder.value
-        .map(key => props.columnsConfig.find(c => c.key === key)!)
-        .filter(col => col && !tableStatus.hiddenColumns.includes(col.key))
+const hiddenColumns = toRef(tableStatus, 'hiddenColumns');
+const { columnOrder, visibleColumns, reorderColumns } = useColumnOrder(toRef(props, 'columnsConfig'), hiddenColumns);
+
+const { save: savePreferences } = usePreferences(
+    'vue-table-preferences',
+    pageSize,
+    sortKey,
+    sortDirection,
+    columnOrder,
+    hiddenColumns
 );
+
 
 const MAX_CHARS = 30;
 const CHAR_PX = 8;
@@ -87,6 +81,7 @@ const tableWidth = computed(() =>
             :global-search="searchTerm"
             @g-search="gSearch"
             @toggle-column="(key) => { const i = tableStatus.hiddenColumns.indexOf(key); i === -1 ? tableStatus.hiddenColumns.push(key) : tableStatus.hiddenColumns.splice(i, 1); }"
+            @save-preferences="savePreferences"
         />
         <div v-if="isLoading" class="table-wrapper">
             <Loading :column-count="columnsConfig.length" :row-count="6" />
